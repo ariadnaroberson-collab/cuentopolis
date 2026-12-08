@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expedientes secretos · El misterio de la receta perdida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Public+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#17130e; --bg2:#221b13; --paper:#f4e8cf; --paper2:#ead9b5; --ink:#2b2117;
+  --gold:#c9a14a; --gold2:#e3c27a; --jungle:#2f6b4f; --jungle2:#4f9a73; --red:#a8402f;
+  --muted:#7a6a55;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at top,#2a2117 0%,var(--bg) 60%);color:var(--paper);font-family:"Public Sans",system-ui,sans-serif;min-height:100%}
+body{padding:18px 14px 60px}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.prog{font-family:"Space Mono",monospace;font-size:12px;color:var(--gold2);white-space:nowrap}
+.dots{display:flex;gap:6px;margin-top:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.dot.done{background:var(--gold)}
+.dot.now{box-shadow:0 0 0 3px rgba(201,161,74,.35)}
+.file{background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 100%);color:var(--ink);border-radius:6px 14px 14px 14px;padding:26px 24px 24px;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.file:before{content:attr(data-tab);position:absolute;top:-30px;left:0;background:var(--paper);color:var(--ink);font-family:"Space Mono",monospace;font-size:12px;font-weight:700;padding:7px 14px;border-radius:10px 10px 0 0;letter-spacing:.06em}
+h1{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(26px,5vw,38px);line-height:1.08;margin:4px 0 6px}
+h2{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(22px,4vw,28px);margin:0 0 4px}
+.kicker{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);font-weight:700}
+.story{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.6}
+.story p{margin:0 0 12px}
+.story b{color:#5a2d16}
+.say{background:rgba(47,107,79,.10);border-left:4px solid var(--jungle);padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 12px}
+.evidence{border:2px dashed var(--muted);border-radius:10px;padding:12px 14px;margin:6px 0 14px;background:rgba(255,255,255,.35);font-family:"Space Mono",monospace;font-size:15px;line-height:1.55}
+.evidence .lbl{font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--red);display:block;margin-bottom:4px}
+.u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.challenge{margin-top:18px;border-top:2px solid rgba(43,33,23,.18);padding-top:16px}
+.challenge .q{font-weight:700;font-size:18px;margin-bottom:10px}
+input[type=text]{width:100%;font-size:20px;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:#fffaf0;font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:.12em}
+select{font-size:16px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:#fffaf0;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font-family:"Public Sans",sans-serif;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+.btn{background:var(--jungle);color:#fff}
+.btn:hover{background:var(--jungle2)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.gold{background:var(--gold);color:var(--ink)}
+.msg{margin-top:12px;font-weight:700;min-height:24px}
+.msg.ok{color:var(--jungle)}
+.msg.no{color:var(--red)}
+.hint{display:none;margin-top:10px;background:#fff3cf;border:2px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:16px}
+.hint.show{display:block}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:420px;margin:8px auto 4px}
+.cell{aspect-ratio:1;border:2px solid var(--ink);border-radius:10px;background:#fffaf0;font-size:clamp(20px,6vw,30px);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px;transition:transform .1s}
+.cell small{font-size:9px;font-family:"Space Mono",monospace;line-height:1;margin-top:2px;text-align:center}
+.cell:hover{transform:scale(1.05)}
+.cell.start{background:#dff0e6}
+.cell.pick{outline:4px solid var(--red)}
+.compass{text-align:center;font-family:"Space Mono",monospace;font-size:13px;margin-bottom:4px}
+.match{display:grid;grid-template-columns:1fr;gap:10px}
+.match .m{background:rgba(255,255,255,.45);border-radius:10px;padding:10px 12px}
+.match .m p{margin:0 0 6px;font-size:16px}
+.stamp{float:right;margin:0 0 10px 12px;transform:rotate(6deg);border:3px solid var(--red);color:var(--red);font-family:"Space Mono",monospace;font-weight:700;padding:4px 10px;border-radius:6px;font-size:13px;letter-spacing:.1em;opacity:.85}
+.stamp.solved{border-color:var(--jungle);color:var(--jungle)}
+.cast{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chip{background:rgba(43,33,23,.08);border-radius:20px;padding:5px 10px;font-size:14px}
+.final-q li{margin-bottom:10px;font-size:17px}
+.word{display:inline-block;font-family:"Fraunces",serif;font-size:30px;font-weight:800;color:var(--jungle);letter-spacing:.06em}
+.foot{margin-top:18px;text-align:center;font-size:12px;color:var(--gold2);font-family:"Space Mono",monospace}
+.reset{background:transparent;color:var(--gold2);border:1px solid var(--gold);font-size:12px;padding:6px 10px}
+.hidden{display:none}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
+.lv{background:#fffaf0;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:left;font-weight:600}
+.lv b{display:block;font-family:"Fraunces",serif;font-size:19px}
+.lv span{font-size:13px;color:var(--muted)}
+.lv.on{background:var(--jungle);color:#fff;border-color:var(--jungle)}
+.lv.on span{color:#e8f3ec}
+.lvtag{display:inline-block;background:rgba(43,33,23,.08);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
+.roles{background:#fff3cf;border:2px solid var(--gold);border-radius:10px;padding:8px 12px;margin:4px 0 14px;font-size:15px;font-weight:600;line-height:1.45}
+.names label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+@media (max-width:480px){.file{padding:22px 16px}.story{font-size:17.5px}.stamp{float:none;display:inline-block;margin:0 0 12px;font-size:12px}}
+.notebook .nb-head{font-family:"Space Mono",monospace;font-weight:700;border-bottom:1px dashed #9a8f78;padding-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a href="casos-de-misterio.html" style="font-family:'Space Mono',monospace;font-size:12px;color:var(--gold);text-decoration:none;display:inline-block;margin-bottom:8px">← Casos de Misterio</a>
+      <div class="brand" id="brand">Casos de Misterio · Cuentopolis</div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="prog" id="prog"></div>
+  </header>
+  <main id="app"></main>
+  <div class="foot"><button class="reset" id="resetBtn">Empezar el caso otra vez</button></div>
+</div>
+
+<script>
+/* =========================================================
+   DATOS DEL CASO — para un caso nuevo, cambia solo este bloque.
+   Tipos de reto: "palabra", "mapa", "emparejar".
+   Las respuestas se comparan sin acentos y sin mayúsculas.
+   ========================================================= */
+const CASO = {
+  id: "exp-receta-perdida-1",
+  marca: "Expedientes secretos · Cuentopolis",
+  serie: "Expedientes secretos · Detectives en pareja",
+  titulo: "El misterio de la receta perdida",
+  nivel: "Tres niveles · Cada detective elige el suyo",
+  niveles: [
+    {id:"n1", icono:"🔍", nombre:"Novato", desc:"Frases cortas · A1"},
+    {id:"n2", icono:"🧭", nombre:"Explorador", desc:"Párrafos cortos · A2"},
+    {id:"n3", icono:"🕵️", nombre:"Maestro", desc:"Más pistas y más detalles · B1"}
+  ],
+  intro: {
+    n1: `
+      <p>El viernes es el <b>Día del Plato Tradicional</b> en el barrio. Todos traen un plato especial de su familia.</p>
+      <p>Renata va a hacer el <b>pastel de piña</b> de su abuela. La receta es muy especial: es una tarjeta vieja, de su abuela.</p>
+      <p>El jueves en la noche, Renata pone la receta en la mesa de la cocina. Al día siguiente... ¡la receta no está!</p>
+      <p>Ustedes son detectives. Trabajan en pareja. Su misión: encontrar la receta.</p>
+      <p><b>Regla de detectives:</b> antes de escribir una respuesta, hablen y pónganse de acuerdo.</p>`,
+    n2: `
+      <p>El viernes es el <b>Día del Plato Tradicional</b> en el barrio, como en la clase de Profe Rivera. Cada persona trae un plato de su familia.</p>
+      <p>Renata va a preparar el <b>pastel de piña</b> de su abuela. La receta está escrita a mano en una tarjeta vieja. Es el único papel que tiene la receta.</p>
+      <p>El jueves en la noche, Renata pone la tarjeta en la mesa de la cocina, al lado de los ingredientes. Pero el viernes por la mañana... ¡la receta desapareció!</p>
+      <p>Los vecinos dicen: «¿Quién la tiene?». Ustedes son detectives y trabajan en pareja. Su misión: encontrar la receta antes de la fiesta.</p>
+      <p><b>Regla de detectives:</b> antes de escribir una respuesta, comparen lo que leyeron y pónganse de acuerdo.</p>`,
+    n3: `
+      <p>Este viernes, el barrio celebra el <b>Día del Plato Tradicional</b>, igual que la clase de Profe Rivera. Cada familia va a compartir un plato que cuenta su historia.</p>
+      <p>Renata eligió el <b>pastel de piña</b> de su abuela. La receta nunca se copió: está escrita a mano, con la letra de su abuela, en una tarjeta vieja y un poco manchada.</p>
+      <p>El jueves en la noche, Renata dejó la tarjeta en la mesa de la cocina, al lado de los ingredientes, para empezar temprano. El viernes por la mañana, la tarjeta ya no estaba.</p>
+      <p>En el grupo de los vecinos ya hay sospechas. Ustedes son detectives y trabajan en pareja. Recuerden: un buen detective no acusa a nadie sin pruebas.</p>
+      <p><b>Regla de detectives:</b> antes de escribir una respuesta, compartan la información de su nivel y lleguen juntos a una conclusión.</p>`
+  },
+  pistas: [
+    {
+      tab: "PISTA 1",
+      titulo: "La mesa de la cocina",
+      texto: {
+        n1: `
+          <p>Van a la cocina de Renata. Miran la mesa con atención.</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA MESA</span>
+          Hay harina. ✔️<br>
+          Hay azúcar. ✔️<br>
+          Hay huevos. ✔️<br>
+          Hay mantequilla. ✔️<br>
+          La ventana está abierta. Hace calor.</div>
+          <p>Renata recuerda los ingredientes de la receta:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LO QUE RECUERDA RENATA</span>
+          El pastel de piña <span class="u">se hace con</span>: harina, azúcar, huevos, mantequilla y una piña.</div>`,
+        n2: `
+          <p>Entran a la cocina de Renata. Ella explica: «Puse la receta aquí, al lado de los ingredientes». Revisan la mesa:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA MESA DE LA COCINA</span>
+          La harina está en su bolsa. ✔️<br>
+          El azúcar está en el frasco. ✔️<br>
+          Los seis huevos están en la caja. ✔️<br>
+          La mantequilla está en un plato. ✔️<br>
+          La ventana de la cocina está abierta, porque anoche hacía mucho calor.</div>
+          <p>Renata no tiene la receta, pero recuerda los ingredientes:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LO QUE RECUERDA RENATA</span>
+          El pastel de piña de mi abuela <span class="u">se hace con</span> harina, azúcar, huevos, mantequilla y una piña grande.</div>`,
+        n3: `
+          <p>Renata los lleva a la cocina. «Anoche dejé la tarjeta aquí, apoyada en los ingredientes, para no olvidar nada», dice. Ustedes anotan todo:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · TU CUADERNO</span>
+          1. Harina: la bolsa está cerrada. ✔️<br>
+          2. Azúcar: el frasco está lleno. ✔️<br>
+          3. Huevos: los seis, en la caja. ✔️<br>
+          4. Mantequilla: en un plato, un poco derretida por el calor. ✔️<br>
+          5. La puerta estaba cerrada con llave. Solo la ventana pequeña de la cocina quedó abierta toda la noche.<br>
+          6. En la mesa hay gotas pegajosas y dulces.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LO QUE RECUERDA RENATA</span>
+          «El pastel de mi abuela <span class="u">se hace con</span> cinco ingredientes: harina, azúcar, huevos, mantequilla y una piña grande. La piña siempre estaba encima de la tarjeta, para que el viento no se la llevara.»</div>`
+      },
+      reto: { tipo:"palabra",
+        pregunta: {n1:"¿Qué ingrediente falta en la mesa? Escribe una palabra.", n2:"Compara la mesa con la receta. ¿Qué ingrediente falta? Escribe una palabra.", n3:"Además de la receta, ¿qué otro objeto desapareció de la mesa? Escribe una palabra."},
+        respuesta:["pina","la pina","una pina","pina grande","la pina grande","una pina grande"],
+        ayuda:"Cuenta los ingredientes de la receta: son cinco. ¿Cuántos hay en la mesa?" }
+    },
+    {
+      tab: "PISTA 2",
+      titulo: "¿Dónde estaban los vecinos?",
+      texto: {
+        n1: `
+          <p>Renata pone la receta en la mesa a las 7:00 p. m. A las 9:00 p. m., ¡la receta no está! ¿Dónde están los vecinos de 7:00 a 9:00?</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LOS VECINOS</span>
+          ⚽ <b>Tomás</b>: está en su casa. Come con su familia y mira fútbol.<br>
+          📖 <b>Valentina</b>: está en su cuarto. Lee un libro.<br>
+          🦎 <b>Emilio</b>: está en la casa de su abuela, en otro barrio.<br>
+          ✏️ <b>Nico</b>: dibuja en su ventana. A las 8:15 ve algo: un animal pequeño, con una cola de rayas.</div>`,
+        n2: `
+          <p>Renata dejó la receta en la mesa a las 7:00 p. m. A las 9:00 p. m. fue a la cocina por agua... y la receta ya no estaba. Ustedes preguntan a los vecinos dónde estaban:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LOS VECINOS</span>
+          ⚽ <b>Tomás</b>: de 7:00 a 9:00, cenó con su familia y miró un partido de fútbol en la tele. Su papá dice que no salió de la casa.<br>
+          📖 <b>Valentina</b>: leyó en su cuarto toda la noche. Su mamá dice que la puerta de la casa estuvo cerrada.<br>
+          🦎 <b>Emilio</b>: estuvo en la casa de su abuela, en otro barrio, hasta las 9:30.<br>
+          ✏️ <b>Nico</b>: dibujó en su ventana, frente a la casa de Renata. Nico no habla mucho, pero dibujó lo que vio a las 8:15: un animal pequeño en la ventana de la cocina, con una cola de rayas.</div>`,
+        n3: `
+          <p>Según Renata, la tarjeta estaba en la mesa a las 7:00 p. m. y ya no estaba a las 9:00 p. m., cuando bajó por un vaso de agua. En el chat, dos vecinos acusan a Tomás porque «siempre tiene hambre». Ustedes revisan las coartadas:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LAS COARTADAS</span>
+          ⚽ <b>Tomás</b>: cenó con su familia y vio el partido completo, de 7:00 a 9:00. Su papá lo confirma.<br>
+          📖 <b>Valentina</b>: leyó en su cuarto. Su mamá cerró la puerta de la casa con llave a las 6:30.<br>
+          🦎 <b>Emilio</b>: estuvo en la casa de su abuela, en otro barrio, hasta las 9:30. Su abuela tiene una foto de él a las 8:00.<br>
+          🍳 <b>Renata</b>: se bañó y se acostó a las 7:30. La puerta de su casa quedó cerrada con llave.<br>
+          ✏️ <b>Nico</b>: dibujó en su ventana, frente a la cocina de Renata. En su cuaderno hay un dibujo con la hora, 8:15: un animal pequeño que entra por la ventana. Tiene una cola larga con rayas negras y una mancha oscura alrededor de los ojos, como una máscara.</div>
+          <p>Recuerden: la ventana de la cocina es muy pequeña. Una persona no cabe por ahí.</p>`
+      },
+      reto: {
+        n1: { tipo:"emparejar", pregunta:"¿Dónde está cada vecino de 7:00 a 9:00 p. m.?",
+          items:[
+            {texto:"⚽ Tomás...", correcta:"está en su casa con su familia."},
+            {texto:"📖 Valentina...", correcta:"está en su cuarto, leyendo."},
+            {texto:"🦎 Emilio...", correcta:"está en otro barrio."},
+            {texto:"✏️ Nico...", correcta:"ve un animal con una cola de rayas."},
+            {texto:"Entonces, la receta la tiene...", correcta:"un animal, no un vecino."}
+          ],
+          opciones:["está en su casa con su familia.","está en su cuarto, leyendo.","está en otro barrio.","ve un animal con una cola de rayas.","un animal, no un vecino.","Tomás, porque tiene hambre."],
+          error:"Respuestas incorrectas: {n}. Lean otra vez dónde está cada vecino.",
+          ayuda:"¿Algún vecino está en la cocina de Renata? ¿Qué ve Nico a las 8:15?" },
+        n2: { tipo:"emparejar", pregunta:"¿Dónde estaba cada vecino de 7:00 a 9:00 p. m.?",
+          items:[
+            {texto:"⚽ Tomás...", correcta:"estaba en su casa, con su familia."},
+            {texto:"📖 Valentina...", correcta:"estaba en su cuarto y la puerta estaba cerrada."},
+            {texto:"🦎 Emilio...", correcta:"estaba en otro barrio."},
+            {texto:"✏️ Nico...", correcta:"vio un animal pequeño en la ventana."},
+            {texto:"Entonces, la receta la tiene...", correcta:"un animal, no un vecino."}
+          ],
+          opciones:["estaba en su casa, con su familia.","estaba en su cuarto y la puerta estaba cerrada.","estaba en otro barrio.","vio un animal pequeño en la ventana.","estaba en la cocina de Renata.","un animal, no un vecino.","Tomás, porque siempre tiene hambre."],
+          error:"Respuestas incorrectas: {n}. Lean las horas de cada vecino otra vez.",
+          ayuda:"¿Algún vecino estuvo en la cocina entre las 7:00 y las 9:00? ¿Qué dibujó Nico?" },
+        n3: { tipo:"emparejar", pregunta:"¿Por qué ningún vecino pudo llevarse la receta?",
+          items:[
+            {texto:"⚽ Tomás...", correcta:"su papá confirma que vio el partido completo en casa."},
+            {texto:"📖 Valentina...", correcta:"la puerta de su casa estaba cerrada con llave."},
+            {texto:"🦎 Emilio...", correcta:"hay una foto de él en otro barrio a las 8:00."},
+            {texto:"La ventana de la cocina...", correcta:"es tan pequeña que una persona no cabe."},
+            {texto:"Conclusión:", correcta:"la receta se la llevó un animal, no un vecino."}
+          ],
+          opciones:["su papá confirma que vio el partido completo en casa.","la puerta de su casa estaba cerrada con llave.","hay una foto de él en otro barrio a las 8:00.","es tan pequeña que una persona no cabe.","siempre tiene hambre, entonces es culpable.","la receta se la llevó un animal, no un vecino."],
+          error:"Respuestas incorrectas: {n}. Busquen la prueba de cada coartada.",
+          ayuda:"Tener hambre no es una prueba. Miren las horas, las puertas y el tamaño de la ventana." }
+      }
+    },
+    {
+      tab: "PISTA 3",
+      titulo: "Las huellas de la ventana",
+      texto: {
+        n1: `
+          <p>Miran la ventana de la cocina. ¡Hay <span class="u">huellas</span>!</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA VENTANA</span>
+          Las huellas son pequeñas.<br>
+          Tienen cinco dedos largos, como manos.<br>
+          Hay jugo de piña en la ventana.<br>
+          Nico vio el animal de noche, a las 8:15.<br>
+          El animal tiene una cola de rayas.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LOS ANIMALES DEL BARRIO</span>
+          🐕 <b>Perro</b>: huellas grandes. No sube a las ventanas.<br>
+          🐈 <b>Gato</b>: sube a las ventanas. No come piña.<br>
+          🦜 <b>Perico</b>: come fruta. Duerme de noche.<br>
+          🐿️ <b>Ardilla</b>: come fruta. Sale de día.<br>
+          🦝 <b>Mapache</b>: sale de noche. Sube a las ventanas. Come fruta. Tiene manos pequeñas y una cola de rayas.</div>`,
+        n2: `
+          <p>Revisan la ventana de la cocina con una lupa. ¡Encuentran <span class="u">huellas</span>! Escriben todo en su cuaderno:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA VENTANA</span>
+          Las huellas son pequeñas, con cinco dedos largos. Parecen manos de bebé.<br>
+          En la ventana hay gotas de jugo de piña.<br>
+          Nico vio al animal a las 8:15 de la noche.<br>
+          El animal tiene una cola larga con rayas.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LOS ANIMALES DEL BARRIO</span>
+          🐕 <b>Perro</b>: huellas grandes y redondas. No puede subir a una ventana.<br>
+          🐈 <b>Gato</b>: sube a las ventanas, pero no come fruta.<br>
+          🦜 <b>Perico</b>: come fruta, pero duerme toda la noche.<br>
+          🐿️ <b>Ardilla</b>: come fruta y sube a todas partes, pero solo sale de día.<br>
+          🦝 <b>Mapache</b>: sale de noche. Sube a las ventanas. Le encanta la fruta dulce. Usa sus manos para agarrar y llevarse cosas. Tiene una cola con rayas.</div>`,
+        n3: `
+          <p>Con la lupa de Emilio, examinan el marco de la ventana. Encuentran <span class="u">huellas</span> y comparan todo con la guía de animales de Belice:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · TU CUADERNO</span>
+          1. Huellas pequeñas de cinco dedos largos y separados, parecidas a manos humanas.<br>
+          2. Gotas pegajosas de jugo de piña en el marco: el animal llevaba la fruta.<br>
+          3. Hora: 8:15 p. m., según el dibujo de Nico.<br>
+          4. Cola larga con anillos negros y una "máscara" oscura en los ojos.<br>
+          5. Un pedacito de papel viejo atrapado en la ventana, con una letra a mano: «...ñ...».</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · GUÍA DE ANIMALES DE BELICE</span>
+          🐕 <b>Perro</b>: huellas redondas de cuatro dedos. No sube a ventanas.<br>
+          🐈 <b>Gato</b>: sube a ventanas, pero no come fruta.<br>
+          🦜 <b>Perico</b>: come fruta, pero duerme de noche.<br>
+          🐿️ <b>Ardilla</b>: come fruta, pero es activa de día.<br>
+          🐀 <b>Zarigüeya</b>: sale de noche y come fruta, pero su cola no tiene pelo ni rayas.<br>
+          🦝 <b>Mapache</b>: nocturno. Trepa con facilidad. Come fruta dulce. Agarra objetos con sus manos y los lleva a su casa. Cola con anillos y "máscara" negra.</div>`
+      },
+      reto: { tipo:"palabra",
+        pregunta:"¿Qué animal se llevó la piña y la receta? Escriban su nombre.",
+        respuesta:["mapache","el mapache","un mapache"],
+        ayuda:"Busquen el animal que sale de noche, sube a las ventanas, come fruta, tiene manos pequeñas y una cola de rayas." }
+    },
+    {
+      tab: "PISTA 4",
+      titulo: "El camino de la piña",
+      texto: {
+        n1: `
+          <p>Ya saben quién fue. Pero ¿dónde está la receta? En el jardín hay pedacitos de piña.</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA GUÍA DE ANIMALES</span>
+          El mapache lleva la comida a su casa. Su casa es un <span class="u">árbol</span> con un hueco. Vive <span class="u">cerca del río</span>.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LOS PEDACITOS DE PIÑA</span>
+          Hay piña en la ventana.<br>
+          Hay piña en el jardín.<br>
+          Hay piña en el camino al río.</div>
+          <p>Miren el mapa. ¿Dónde está la casa del mapache?</p>`,
+        n2: `
+          <p>Ya saben quién se llevó la receta. Pero ¿dónde está ahora? Afuera de la ventana hay un camino de pedacitos de piña.</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA GUÍA DE ANIMALES</span>
+          El mapache lleva la comida y los objetos a su casa. Vive en un <span class="u">árbol</span> hueco, siempre <span class="u">cerca del agua</span>.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · EL CAMINO</span>
+          Hay pedacitos de piña en la ventana, en el jardín y en el camino que baja al río.<br>
+          El árbol de mango está lejos del río.<br>
+          La palmera está cerca del río, pero no tiene hueco.</div>
+          <p>Busquen la cocina en el mapa y sigan el camino. ¿Dónde está la casa del mapache?</p>`,
+        n3: `
+          <p>Faltaba lo más importante: recuperar la receta antes del viernes. Desde la ventana, un rastro de pedacitos de piña bajaba por el jardín.</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · GUÍA DE ANIMALES DE BELICE</span>
+          El mapache guarda la comida y los objetos que le interesan en su refugio: un <span class="u">árbol</span> hueco, casi siempre <span class="u">cerca del agua</span>, porque le gusta lavar la comida antes de comerla.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LOS LUGARES DEL BARRIO</span>
+          Árbol de mango: tiene un hueco, pero está lejos del río.<br>
+          Palmera: junto al río, pero sin hueco.<br>
+          Ceiba: junto al río, con un hueco grande en el tronco.<br>
+          El rastro de piña sale de la cocina, cruza el jardín y baja por el camino hacia el río.</div>
+          <p>Usen el mapa: ¿dónde termina el rastro?</p>`
+      },
+      reto: { tipo:"mapa",
+        pregunta:"Toquen el lugar donde vive el mapache.",
+        columnas:5,
+        celdas:[
+          ["🥭","árbol de mango"],["🏠","casa de Tomás"],["🍳","cocina de Renata"],["🏠","casa de Valentina"],["🏠","casa de Nico"],
+          ["🌼","jardín"],["🍍","piña"],["🍍","piña"],["🌼","jardín"],["🛝","parque"],
+          ["🌴","palmera"],["🍍","piña"],["🛤️","camino"],["🪨","piedras"],["🌺","flores"],
+          ["🌊","río"],["🌳","ceiba con hueco"],["🌊","río"],["🌊","río"],["🌊","río"]
+        ],
+        inicio:2, correcta:16,
+        error:"Ese no es el lugar. ¿Es un árbol con hueco? ¿Está cerca del río? ¿Sigue el camino de piña?",
+        ayuda:"Sigan los pedacitos de piña desde la cocina. El mango está lejos del río y la palmera no tiene hueco." }
+    },
+    {
+      tab: "PISTA 5",
+      titulo: "La receta de la abuela",
+      texto: {
+        n1: `
+          <p>¡En el hueco de la ceiba está la receta! Un poco pegajosa, pero completa. La leen juntos:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA RECETA DE LA ABUELA</span>
+          <b>Pastel de piña</b><br>
+          <span class="u">Agrega</span> la harina y el azúcar.<br>
+          <span class="u">Bate</span> los huevos con la mantequilla.<br>
+          <span class="u">Une</span> todo en un tazón.<br>
+          <span class="u">Echa</span> la piña en pedacitos.<br>
+          <span class="u">Lleva</span> el pastel al horno.<br>
+          <span class="u">¡A</span> comer con tu familia!</div>
+          <p>La receta tiene un secreto: miren las palabras subrayadas.</p>`,
+        n2: `
+          <p>Dentro del hueco de la ceiba encuentran la cáscara de la piña... ¡y la tarjeta! Está un poco pegajosa, pero se puede leer todo:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA RECETA DE LA ABUELA</span>
+          <b>Pastel de piña · para el Día del Plato</b><br>
+          <span class="u">Agrega</span> la harina y el azúcar en un tazón.<br>
+          <span class="u">Bate</span> los huevos con la mantequilla suave.<br>
+          <span class="u">Une</span> las dos mezclas con una cuchara.<br>
+          <span class="u">Echa</span> la piña en pedacitos encima.<br>
+          <span class="u">Lleva</span> el pastel al horno por cuarenta minutos.<br>
+          <span class="u">¡A</span> comer con toda la familia!</div>
+          <p>Abajo, la abuela escribió: «El secreto de esta receta está en las palabras subrayadas».</p>`,
+        n3: `
+          <p>Con cuidado, Renata metió la mano en el hueco de la ceiba. Entre hojas, una cáscara de piña y una tapa brillante, apareció la tarjeta: pegajosa, con una esquina mordida, pero completa.</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA RECETA DE LA ABUELA</span>
+          <b>Pastel de piña · la receta de siempre</b><br>
+          <span class="u">Agrega</span> la harina y el azúcar en un tazón grande.<br>
+          <span class="u">Bate</span> los huevos con la mantequilla hasta que esté suave.<br>
+          <span class="u">Une</span> las dos mezclas despacio, con una cuchara de madera.<br>
+          <span class="u">Echa</span> la piña en pedacitos y no la cortes con prisa.<br>
+          <span class="u">Lleva</span> el pastel al horno y espera cuarenta minutos.<br>
+          <span class="u">¡A</span> la mesa, que la familia espera!</div>
+          <p>Al final de la tarjeta, la abuela escribió: «Lo que nunca cambia en esta receta está escondido en las palabras subrayadas».</p>`
+      },
+      reto: { tipo:"palabra",
+        pregunta:"Escriban la primera letra de cada palabra subrayada, en orden. ¿Qué palabra secreta forman?",
+        respuesta:["abuela","la abuela"],
+        ayuda:"La primera palabra subrayada es «Agrega»: empieza con A. La segunda empieza con B. Sigan así. Son 6 letras." }
+    }
+  ],
+  final: {
+    titulo: "¡Caso resuelto!",
+    texto: {
+      n1: `
+        <p>Ningún vecino tomó la receta. ¡Fue un <b>mapache</b>! Tenía hambre, entró por la ventana y se llevó la piña. La receta estaba debajo de la piña.</p>
+        <p>Renata tiene su receta otra vez. El viernes, hace el pastel de piña de su <b>abuela</b> para el Día del Plato Tradicional.</p>
+        <p>¿Y el mapache? Ahora Renata cierra la ventana en la noche... y le deja una banana en el jardín.</p>`,
+      n2: `
+        <p>Nadie del barrio se llevó la receta. El culpable fue un <b>mapache</b> con hambre: entró de noche por la ventana pequeña, agarró la piña con sus manos y se la llevó a su casa en la ceiba. La tarjeta estaba debajo de la piña, pegada con el jugo, ¡y se fue con ella!</p>
+        <p>Renata recupera la receta de su <b>abuela</b>, y el viernes todos prueban el pastel de piña en el Día del Plato Tradicional.</p>
+        <p>Desde ese día, Renata cierra la ventana de la cocina en la noche. Y Nico hace un dibujo nuevo: el mapache, con una piña en las manos.</p>`,
+      n3: `
+        <p>No hubo ningún ladrón en el barrio. Tomás, Valentina y Emilio tenían coartadas claras, y la ventana era demasiado pequeña para una persona. El responsable fue un <b>mapache</b>: entró a las 8:15, atraído por el olor dulce de la piña, y se la llevó a su refugio en la ceiba. La tarjeta estaba pegada debajo de la fruta y viajó con ella.</p>
+        <p>Renata recuperó la receta de su <b>abuela</b> y el viernes compartió el pastel de piña en el Día del Plato Tradicional. Cuando le preguntaron por qué ese plato es tan especial, contestó: «Porque cada vez que lo hago, cocino con mi abuela».</p>
+        <p>En el chat, los vecinos le pidieron perdón a Tomás. Y el barrio tiene una regla nueva: «Antes de acusar, busca pruebas».</p>`
+    },
+    palabraTitulo: "Palabra del detective",
+    palabra: "Pruebas",
+    preguntas: {
+      n1: ["¿Qué animal se llevó la receta?","¿Por qué el mapache entra a la cocina?","¿Qué plato especial hace tu familia?"],
+      n2: ["¿Qué prueba fue la más importante para saber que no fue un vecino? ¿Por qué?","¿Por qué la receta desapareció con la piña?","¿Qué receta de tu familia es especial? ¿Quién la cocina y con qué se hace?"],
+      n3: ["Explica cómo eliminaron a cada sospechoso con las coartadas.","Algunos vecinos acusaron a Tomás porque siempre tiene hambre. ¿Por qué esa no era una buena prueba?","Renata dice: «Cada vez que lo hago, cocino con mi abuela». ¿Qué significa? ¿Hay un plato así en tu familia?"]
+    },
+    preguntasTitulo: "📝 Preguntas del detective",
+    seesaw: "Escriban sus respuestas en la hoja de detectives en pareja. ¡Usen oraciones completas!"
+  }
+};
+
+/* Preguntas para la entrada del cuaderno de detective (seguimiento escrito a mano). */
+const CUADERNO = {
+ "n1": [
+  "¿Qué ingrediente falta en la mesa?",
+  "¿Dónde está Tomás de 7:00 a 9:00?",
+  "¿Qué ve Nico a las 8:15?",
+  "¿Cómo son las huellas?",
+  "¿Dónde vive el mapache?"
+ ],
+ "n2": [
+  "¿Con qué se hace el pastel de piña de la abuela?",
+  "¿Por qué Valentina no pudo llevarse la receta?",
+  "¿Por qué el perico no es el culpable?",
+  "¿Por qué el mapache no vive en el árbol de mango?",
+  "¿Qué palabra secreta esconde la receta?"
+ ],
+ "n3": [
+  "¿Por qué la piña estaba encima de la tarjeta?",
+  "¿Qué prueba muestra que Emilio no estuvo en la cocina?",
+  "¿Por qué la zarigüeya no es la culpable, aunque sale de noche y come fruta?",
+  "¿Por qué el mapache vive cerca del agua?",
+  "Según Renata, ¿por qué el pastel de piña es tan especial?"
+ ]
+};
+
+/* =========================================================
+   MOTOR — no hace falta cambiar nada aquí abajo.
+   ========================================================= */
+const KEY = "detective-"+CASO.id;
+const norm = s => (s||"").toString().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+const esc = s => (s||"").toString().replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+let state = load();
+const LV = (CASO.niveles||[]).map(n=>n.id);
+function R(v){
+  if(Array.isArray(v)) return v.map(R);
+  if(v && typeof v==="object"){
+    if(LV.length && Object.keys(v).length && Object.keys(v).every(k=>LV.includes(k))) return R(v[state.nivel] ?? v[LV[0]]);
+    const o={}; for(const k in v) o[k]=R(v[k]); return o;
+  }
+  return v;
+}
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {step:-1}; }catch(e){ return {step:-1}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+const app = document.getElementById("app");
+const total = CASO.pistas.length;
+
+function header(){
+  const d=document.getElementById("dots"); d.innerHTML="";
+  for(let i=0;i<total;i++){ const s=document.createElement("span"); s.className="dot"+(i<state.step?" done":"")+(i===state.step?" now":""); d.appendChild(s); }
+  document.getElementById("prog").textContent = state.step<0 ? "Expediente cerrado" : state.step>=total ? "Caso resuelto" : `Pista ${state.step+1} de ${total}`;
+}
+function render(){
+  header(); window.scrollTo({top:0,behavior:"smooth"});
+  if(state.step<0) return renderIntro();
+  if(state.step>=total) return renderFinal();
+  renderPista(R(CASO.pistas[state.step]));
+}
+function renderIntro(){
+  app.innerHTML = `<section class="file" data-tab="EXPEDIENTE">
+    <span class="stamp">CASO ABIERTO</span>
+    <div class="kicker">${CASO.serie}</div>
+    <h1>${CASO.titulo}</h1>
+    <div class="kicker" style="color:var(--muted)">${CASO.nivel}</div>
+    ${CASO.equipo?`<div class="cast">${CASO.equipo.map(e=>`<span class="chip">${e}</span>`).join("")}</div>`:""}
+    ${LV.length?`<div class="q" style="font-weight:700;margin-top:12px">1. Elige tu nivel:</div><div class="levels">${CASO.niveles.map(n=>`<button class="lv${state.nivel===n.id?" on":""}" data-lv="${n.id}">${n.icono} <b>${n.nombre}</b><span>${n.desc}</span></button>`).join("")}</div>`:""}
+    <div class="story" id="introStory">${R(CASO.intro)}</div>
+    <div class="challenge">${CASO.pareja ? `<div class="q">Escriban sus nombres de detective:</div>
+      <div class="names"><label for="nm">🗣 Detective 1 · lee la historia en voz alta y explica</label>
+      <input type="text" id="nm" maxlength="30" placeholder="Detective 1..." value="${esc(state.d1||"")}" style="text-transform:none;letter-spacing:0">
+      <label for="nm2">🔎 Detective 2 · busca la evidencia y decide la respuesta</label>
+      <input type="text" id="nm2" maxlength="30" placeholder="Detective 2..." value="${esc(state.d2||"")}" style="text-transform:none;letter-spacing:0"></div>` : `<div class="q">${LV.length?"2. ":""}Escribe tu nombre de detective:</div>
+      <input type="text" id="nm" maxlength="30" placeholder="Detective..." value="${esc(state.name||"")}" style="text-transform:none;letter-spacing:0">`}
+      <div class="row"><button class="btn" id="go">Abrir el expediente →</button></div>
+      <div class="msg no" id="m"></div></div>
+  </section>`;
+  document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{
+    state.nivel=b.dataset.lv;
+    document.querySelectorAll(".lv").forEach(x=>x.classList.toggle("on",x===b));
+    document.getElementById("introStory").innerHTML=R(CASO.intro);
+  });
+  document.getElementById("go").onclick=()=>{
+    const n=document.getElementById("nm").value.trim();
+    if(LV.length && !state.nivel){ document.getElementById("m").textContent="Elige tu nivel primero."; return; }
+    if(CASO.pareja){
+      const n2=document.getElementById("nm2").value.trim();
+      if(!n||!n2){ document.getElementById("m").textContent="Escriban los dos nombres primero."; return; }
+      state={step:0,d1:n,d2:n2,name:n+" y "+n2}; save(); render(); return;
+    }
+    if(!n){ document.getElementById("m").textContent="Escribe tu nombre primero."; return; }
+    state={step:0,name:n,nivel:state.nivel}; save(); render();
+  };
+}
+function renderPista(p){
+  app.innerHTML = `<section class="file" data-tab="${p.tab}">
+    <span class="stamp">EN INVESTIGACIÓN</span>
+    <div class="kicker">${p.tab}</div><h2>${p.titulo}</h2>
+    ${LV.length?(()=>{const n=CASO.niveles.find(x=>x.id===state.nivel)||CASO.niveles[0];return `<div class="lvtag">${n.icono} Nivel ${n.nombre}</div>`;})():""}
+    ${p.roles && CASO.pareja ? `<div class="roles">${esc(p.roles).replace(/\{d1\}/g,"<b>"+esc(state.d1)+"</b>").replace(/\{d2\}/g,"<b>"+esc(state.d2)+"</b>")}</div>` : ""}
+    <div class="story">${p.texto}</div>
+    <div class="challenge"><div class="q">🔎 Reto: ${p.reto.pregunta}</div>
+      <div id="ui"></div>
+      <div class="row"><button class="btn" id="check">Revisar</button><button class="ghost" id="hb">💡 Necesito una pista</button></div>
+      <div class="msg" id="m"></div>
+      <div class="hint" id="h">${p.reto.ayuda}</div>
+    </div></section>`;
+  document.getElementById("hb").onclick=()=>document.getElementById("h").classList.toggle("show");
+  const ui=document.getElementById("ui"), m=document.getElementById("m");
+  const ok=()=>{ m.className="msg ok"; m.textContent="¡Correcto, detective! Abriendo la siguiente página..."; state.step++; save(); setTimeout(render,1100); };
+  const no=t=>{ m.className="msg no"; m.textContent=t||"Todavía no. Lee otra vez la pista con calma."; };
+  const r=p.reto;
+  if(r.tipo==="palabra"){
+    ui.innerHTML=`<input type="text" id="ans" autocomplete="off" placeholder="Tu respuesta">`;
+    const inp=document.getElementById("ans");
+    const check=()=>{ const v=norm(inp.value); if(!v) return no("Escribe una respuesta primero."); r.respuesta.map(norm).includes(v)?ok():no(); };
+    document.getElementById("check").onclick=check;
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
+  }
+  if(r.tipo==="mapa"){
+    let pick=null;
+    ui.innerHTML=`<div class="compass">⬆️ NORTE · ⬇️ SUR · ➡️ ESTE · ⬅️ OESTE</div><div class="map" id="map"></div>`;
+    const map=document.getElementById("map");
+    r.celdas.forEach((c,i)=>{ const b=document.createElement("div"); b.className="cell"+(i===r.inicio?" start":""); b.innerHTML=`${c[0]}<small>${c[1]}</small>`;
+      b.onclick=()=>{ map.querySelectorAll(".cell").forEach(x=>x.classList.remove("pick")); b.classList.add("pick"); pick=i; }; map.appendChild(b); });
+    document.getElementById("check").onclick=()=>{ if(pick===null) return no("Toca una casilla primero."); pick===r.correcta?ok():no(r.error||"Esa no es la casilla correcta. Empieza otra vez y cuenta las casillas."); };
+  }
+  if(r.tipo==="emparejar"){
+    ui.innerHTML=`<div class="match">${r.items.map((it,i)=>`<div class="m"><p>${it.texto}</p><select id="s${i}"><option value="">— Elige —</option>${r.opciones.map(o=>`<option>${o}</option>`).join("")}</select></div>`).join("")}</div>`;
+    document.getElementById("check").onclick=()=>{
+      let bad=0, empty=0; r.items.forEach((it,i)=>{ const v=document.getElementById("s"+i).value; if(!v) empty++; else if(v!==it.correcta) bad++; });
+      if(empty) return no("Elige una respuesta para cada uno.");
+      bad?no(r.error?r.error.replace("{n}",bad):`Tienes ${bad} ${bad===1?"trabajo incorrecto":"trabajos incorrectos"}. Piensa en cómo es cada animal.`):ok();
+    };
+  }
+}
+function renderFinal(){
+  const f=R(CASO.final);
+  app.innerHTML = `<section class="file" data-tab="CASO CERRADO">
+    <span class="stamp solved">CASO RESUELTO</span>
+    <div class="kicker">${CASO.titulo}</div><h1>${f.titulo}</h1>
+    <p style="font-size:18px">${CASO.pareja?`¡Felicidades, detectives <b>${esc(state.d1)}</b> y <b>${esc(state.d2)}</b>!`:`¡Felicidades, detective <b>${esc(state.name)}</b>!`}</p>
+    <div class="story">${f.texto}</div>
+    <p>${f.palabraTitulo||"Palabra del Bosque"}: <span class="word">${f.palabra}</span></p>
+    <div class="challenge"><div class="q">${f.preguntasTitulo||"🐦 Las preguntas de Don Pico"}</div>
+      <ol class="final-q">${f.preguntas.map(q=>`<li>${q}</li>`).join("")}</ol>
+      <p><b>${f.seesaw}</b></p></div>
+    <div class="challenge notebook"><div class="q">📓 Para tu cuaderno de detective</div>
+      <p>Escribe a mano en tu cuaderno:</p>
+      <p class="nb-head">CASOS MISTERIOSOS DE CUENTÓPOLIS<br>Fecha: ______ · Caso: ${CASO.titulo}</p>
+      <p>Para cada pregunta escribe:<br>✏️ la <b>respuesta</b> con una oración completa,<br>🔍 la <b>prueba</b>: copia la frase del expediente «entre comillas»,<br>📌 la <b>pista</b> donde la encontraste.</p>
+      <ol class="final-q">${(typeof R==="function"?R(CUADERNO):CUADERNO).map(q=>`<li>${q}</li>`).join("")}</ol>
+      <p>Usa el botón <b>📖 Releer el expediente</b> para buscar las frases.</p></div>
+    <div class="row"><button class="ghost" id="rereadBtn">📖 Releer el expediente</button></div>
+    <div id="reread"></div>
+  </section>`;
+  document.getElementById("rereadBtn").onclick=renderReread;
+}
+function renderReread(){
+  const RR = typeof R==="function" ? R : (v=>v);
+  const box=document.getElementById("reread"), btn=document.getElementById("rereadBtn");
+  if(box.innerHTML){ box.innerHTML=""; btn.textContent="📖 Releer el expediente"; return; }
+  btn.textContent="📕 Cerrar el expediente";
+  const sep='style="border-top:1px dashed #9a8f78;margin-top:20px;padding-top:14px"';
+  box.innerHTML = `<div class="story" ${sep}><div class="kicker">INICIO</div>${RR(CASO.intro)}</div>`
+    + CASO.pistas.map(p=>`<div class="story" ${sep}><div class="kicker">${RR(p.tab)}</div><h2>${RR(p.titulo)}</h2>${RR(p.texto)}</div>`).join("");
+}
+document.getElementById("resetBtn").onclick=()=>{ if(confirm("¿Empezar el caso desde el principio?")){ state={step:-1}; save(); render(); } };
+if(CASO.marca) document.getElementById("brand").textContent=CASO.marca;
+render();
+</script>
+</body>
+</html>
