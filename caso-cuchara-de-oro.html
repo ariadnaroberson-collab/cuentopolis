@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expedientes secretos · El misterio de la Cuchara de Oro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Public+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#17130e; --bg2:#221b13; --paper:#f4e8cf; --paper2:#ead9b5; --ink:#2b2117;
+  --gold:#c9a14a; --gold2:#e3c27a; --jungle:#2f6b4f; --jungle2:#4f9a73; --red:#a8402f;
+  --muted:#7a6a55;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(ellipse at top,#2a2117 0%,var(--bg) 60%);color:var(--paper);font-family:"Public Sans",system-ui,sans-serif;min-height:100%}
+body{padding:18px 14px 60px}
+.wrap{max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.prog{font-family:"Space Mono",monospace;font-size:12px;color:var(--gold2);white-space:nowrap}
+.dots{display:flex;gap:6px;margin-top:6px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--gold);background:transparent}
+.dot.done{background:var(--gold)}
+.dot.now{box-shadow:0 0 0 3px rgba(201,161,74,.35)}
+.file{background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 100%);color:var(--ink);border-radius:6px 14px 14px 14px;padding:26px 24px 24px;position:relative;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.file:before{content:attr(data-tab);position:absolute;top:-30px;left:0;background:var(--paper);color:var(--ink);font-family:"Space Mono",monospace;font-size:12px;font-weight:700;padding:7px 14px;border-radius:10px 10px 0 0;letter-spacing:.06em}
+h1{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(26px,5vw,38px);line-height:1.08;margin:4px 0 6px}
+h2{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(22px,4vw,28px);margin:0 0 4px}
+.kicker{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--red);font-weight:700}
+.story{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.6}
+.story p{margin:0 0 12px}
+.story b{color:#5a2d16}
+.say{background:rgba(47,107,79,.10);border-left:4px solid var(--jungle);padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 12px}
+.evidence{border:2px dashed var(--muted);border-radius:10px;padding:12px 14px;margin:6px 0 14px;background:rgba(255,255,255,.35);font-family:"Space Mono",monospace;font-size:15px;line-height:1.55}
+.evidence .lbl{font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--red);display:block;margin-bottom:4px}
+.u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.challenge{margin-top:18px;border-top:2px solid rgba(43,33,23,.18);padding-top:16px}
+.challenge .q{font-weight:700;font-size:18px;margin-bottom:10px}
+input[type=text]{width:100%;font-size:20px;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:#fffaf0;font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:.12em}
+select{font-size:16px;padding:8px;border:2px solid var(--ink);border-radius:8px;background:#fffaf0;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font-family:"Public Sans",sans-serif;font-weight:700;font-size:16px;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+.btn{background:var(--jungle);color:#fff}
+.btn:hover{background:var(--jungle2)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.gold{background:var(--gold);color:var(--ink)}
+.msg{margin-top:12px;font-weight:700;min-height:24px}
+.msg.ok{color:var(--jungle)}
+.msg.no{color:var(--red)}
+.hint{display:none;margin-top:10px;background:#fff3cf;border:2px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:16px}
+.hint.show{display:block}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:420px;margin:8px auto 4px}
+.cell{aspect-ratio:1;border:2px solid var(--ink);border-radius:10px;background:#fffaf0;font-size:clamp(20px,6vw,30px);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px;transition:transform .1s}
+.cell small{font-size:9px;font-family:"Space Mono",monospace;line-height:1;margin-top:2px;text-align:center}
+.cell:hover{transform:scale(1.05)}
+.cell.start{background:#dff0e6}
+.cell.pick{outline:4px solid var(--red)}
+.compass{text-align:center;font-family:"Space Mono",monospace;font-size:13px;margin-bottom:4px}
+.match{display:grid;grid-template-columns:1fr;gap:10px}
+.match .m{background:rgba(255,255,255,.45);border-radius:10px;padding:10px 12px}
+.match .m p{margin:0 0 6px;font-size:16px}
+.stamp{float:right;margin:0 0 10px 12px;transform:rotate(6deg);border:3px solid var(--red);color:var(--red);font-family:"Space Mono",monospace;font-weight:700;padding:4px 10px;border-radius:6px;font-size:13px;letter-spacing:.1em;opacity:.85}
+.stamp.solved{border-color:var(--jungle);color:var(--jungle)}
+.cast{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chip{background:rgba(43,33,23,.08);border-radius:20px;padding:5px 10px;font-size:14px}
+.final-q li{margin-bottom:10px;font-size:17px}
+.word{display:inline-block;font-family:"Fraunces",serif;font-size:30px;font-weight:800;color:var(--jungle);letter-spacing:.06em}
+.foot{margin-top:18px;text-align:center;font-size:12px;color:var(--gold2);font-family:"Space Mono",monospace}
+.reset{background:transparent;color:var(--gold2);border:1px solid var(--gold);font-size:12px;padding:6px 10px}
+.hidden{display:none}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 16px}
+.lv{background:#fffaf0;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:10px;text-align:left;font-weight:600}
+.lv b{display:block;font-family:"Fraunces",serif;font-size:19px}
+.lv span{font-size:13px;color:var(--muted)}
+.lv.on{background:var(--jungle);color:#fff;border-color:var(--jungle)}
+.lv.on span{color:#e8f3ec}
+.lvtag{display:inline-block;background:rgba(43,33,23,.08);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:700;margin-bottom:8px}
+.roles{background:#fff3cf;border:2px solid var(--gold);border-radius:10px;padding:8px 12px;margin:4px 0 14px;font-size:15px;font-weight:600;line-height:1.45}
+.names label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+@media (max-width:480px){.file{padding:22px 16px}.story{font-size:17.5px}.stamp{float:none;display:inline-block;margin:0 0 12px;font-size:12px}}
+.notebook .nb-head{font-family:"Space Mono",monospace;font-weight:700;border-bottom:1px dashed #9a8f78;padding-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a href="casos-de-misterio.html" style="font-family:'Space Mono',monospace;font-size:12px;color:var(--gold);text-decoration:none;display:inline-block;margin-bottom:8px">← Casos de Misterio</a>
+      <div class="brand" id="brand">Casos de Misterio · Cuentopolis</div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="prog" id="prog"></div>
+  </header>
+  <main id="app"></main>
+  <div class="foot"><button class="reset" id="resetBtn">Empezar el caso otra vez</button></div>
+</div>
+
+<script>
+/* =========================================================
+   DATOS DEL CASO — para un caso nuevo, cambia solo este bloque.
+   Tipos de reto: "palabra", "mapa", "emparejar".
+   Las respuestas se comparan sin acentos y sin mayúsculas.
+   ========================================================= */
+const CASO = {
+  id: "exp-cuchara-de-oro-1",
+  marca: "Expedientes secretos · Cuentopolis",
+  serie: "Expedientes secretos · San Sebastián, España",
+  titulo: "El misterio de la Cuchara de Oro",
+  nivel: "Dos niveles · Elige el tuyo",
+  niveles: [
+    {id:"n1", icono:"🧭", nombre:"Explorador", desc:"Párrafos cortos · A2"},
+    {id:"n2", icono:"🕵️", nombre:"Maestro", desc:"Más pistas y más detalles · B1"}
+  ],
+  intro: {
+    n1: `
+      <p>Estás en <b>San Sebastián</b>, una ciudad del norte de España, en el País Vasco. Es famosa por sus playas y por su comida: aquí se comen los <b>pintxos</b>, pequeñas tapas sobre pan.</p>
+      <p>Esta semana, la ciudad celebra el <b>Concurso Internacional «La Cuchara de Oro»</b>. Hay seis equipos de chefs: México, Perú, Colombia, Argentina, Guatemala y España. El premio es una cuchara de oro, en una vitrina de cristal.</p>
+      <p>El jueves en la noche hay una fiesta de bienvenida. A las 11:00, ¡se va la luz! Veinte minutos después, la luz regresa... y <b>la Cuchara de Oro no está</b>.</p>
+      <p>La final es mañana a las 12:00. Tú eres detective. Tu misión: encontrar la cuchara y descubrir la verdad.</p>`,
+    n2: `
+      <p>Bienvenido a <b>San Sebastián</b> (Donostia en euskera), en el País Vasco, al norte de España. Es una de las capitales gastronómicas del mundo: tiene restaurantes famosos y bares llenos de <b>pintxos</b>, pequeñas tapas que se comen de pie, con amigos.</p>
+      <p>Esta semana, la ciudad recibe el <b>Concurso Internacional «La Cuchara de Oro»</b>. Seis equipos compiten por el título: México, Perú, Colombia, Argentina, Guatemala y España, el equipo de casa. El trofeo, una cuchara de oro de cien años, está en una vitrina de cristal en el salón principal.</p>
+      <p>El jueves, durante la fiesta de bienvenida, cada equipo ofrece una bebida típica de su país. A las 11:00 de la noche hay un apagón. Cuando la luz vuelve, a las 11:20, la vitrina está abierta y vacía.</p>
+      <p>La final es mañana al mediodía y los periodistas ya están aquí. Las sospechas crecen. Tú eres detective: necesitas pruebas, no rumores.</p>`
+  },
+  pistas: [
+    {
+      tab: "PISTA 1 · 11:30 p. m.",
+      titulo: "La vitrina vacía",
+      texto: {
+        n1: `
+          <p>Miras la vitrina con una linterna. Al lado hay una servilleta. Tiene una mancha.</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA SERVILLETA</span>
+          La mancha es de color <b>morado</b>.<br>
+          Huele a canela y a clavo.<br>
+          Tiene un pedacito de piña.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LAS BEBIDAS DE LA FIESTA</span>
+          🇲🇽 México: <b>agua de jamaica</b>. Roja. Se hace con flor de jamaica y azúcar.<br>
+          🇵🇪 Perú: <b>chicha morada</b>. Morada. Se hace con maíz morado, piña, canela y clavo.<br>
+          🇨🇴 Colombia: <b>aguapanela</b>. Café. Se hace con panela y limón.<br>
+          🇦🇷 Argentina: <b>mate</b>. Verde. Se hace con hierba mate.<br>
+          🇬🇹 Guatemala: <b>atol de elote</b>. Amarillo. Se hace con maíz amarillo y leche.<br>
+          🇪🇸 España: <b>horchata</b>. Blanca. Se hace con chufa y azúcar.</div>`,
+        n2: `
+          <p>Examinas la vitrina con una linterna. La cerradura no está rota: alguien la abrió con una llave. En el suelo, junto a la vitrina, encuentras una servilleta.</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · TU CUADERNO</span>
+          1. Una servilleta con una mancha <b>morada</b>, todavía húmeda.<br>
+          2. Huele a canela y a clavo de olor.<br>
+          3. Tiene un pedacito de piña y un grano de maíz oscuro.<br>
+          4. La cerradura de la vitrina se abrió con llave. Las llaves están en la recepción del concurso.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LAS BEBIDAS DE BIENVENIDA</span>
+          🇲🇽 México: <b>agua de jamaica</b>, de color rojo oscuro. Se prepara con flores de jamaica, agua y azúcar.<br>
+          🇵🇪 Perú: <b>chicha morada</b>, de color morado. Se prepara con maíz morado hervido, piña, canela y clavo.<br>
+          🇨🇴 Colombia: <b>aguapanela</b>, de color café. Se prepara con panela (azúcar de caña) y limón.<br>
+          🇦🇷 Argentina: <b>mate</b>, de color verde. Se prepara con hierba mate y agua caliente.<br>
+          🇬🇹 Guatemala: <b>atol de elote</b>, de color amarillo. Se prepara con maíz tierno y leche.<br>
+          🇪🇸 España: <b>horchata</b>, de color blanco. Se prepara con chufa, agua y azúcar.</div>`
+      },
+      reto: { tipo:"palabra",
+        pregunta: {n1:"¿Qué bebida manchó la servilleta? Escribe su nombre.", n2:"¿Qué bebida manchó la servilleta? Escribe su nombre exacto."},
+        respuesta:["chicha morada","la chicha morada","chicha"],
+        ayuda:"Hay dos bebidas de color oscuro: el agua de jamaica y la chicha morada. ¿Cuál tiene piña, canela, clavo y maíz?" }
+    },
+    {
+      tab: "PISTA 2 · 11:50 p. m.",
+      titulo: "La nota misteriosa",
+      texto: {
+        n1: `
+          <p>Todos miran al equipo de Perú. Pero en la vitrina hay una nota:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA NOTA</span>
+          «¡Viva el Perú! La Cuchara de Oro se va a Machu Picchu, en la playa de Lima. Os lo merecéis, ¿vale?»</div>
+          <p>Lees la guía del concurso sobre Perú:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · GUÍA: PERÚ</span>
+          🏙️ <b>Lima</b>, la capital, está en la costa, al lado del océano Pacífico.<br>
+          ⛰️ <b>Machu Picchu</b> es una ciudad inca antigua. Está en las montañas de los Andes, cerca de Cusco. No está en la playa.<br>
+          🥔 Perú tiene más de 3,000 tipos de papa.<br>
+          🗣️ Mucha gente habla español y también <b>quechua</b>.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LAS FOTOS DE LA FIESTA</span>
+          De 11:00 a 11:20, el equipo de Perú sirve chicha morada a todos los invitados, con velas. ¡Toda la fiesta toma chicha morada!</div>`,
+        n2: `
+          <p>Los periodistas ya escriben: «¡Perú robó la cuchara!». Pero dentro de la vitrina encuentras una nota escrita a mano:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA NOTA</span>
+          «¡Viva el Perú! La Cuchara de Oro vuelve a casa, a Machu Picchu, junto a las playas de Lima. Os lo merecéis, ¿vale?»</div>
+          <p>Comparas la nota con la guía oficial del concurso:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · GUÍA DEL CONCURSO: PERÚ</span>
+          🏙️ <b>Lima</b>, la capital, está en la costa del océano Pacífico. Es famosa por el ceviche: pescado fresco con limón, cebolla y ají.<br>
+          ⛰️ <b>Machu Picchu</b>, la antigua ciudad de los incas, está en lo alto de la cordillera de los Andes, cerca de Cusco, a más de 2,000 metros de altura y muy lejos del mar.<br>
+          🥔 En los Andes se cultivan más de 3,000 variedades de papa.<br>
+          🗣️ Además del español, millones de peruanos hablan <b>quechua</b>, la lengua de los incas.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LAS FOTOS DE LA FIESTA</span>
+          Durante el apagón, de 11:00 a 11:20, los tres miembros del equipo de Perú sirvieron chicha morada a los invitados, con velas, en el centro del salón. Hay más de veinte fotos. Casi todos los invitados tomaron chicha morada esa noche.</div>`
+      },
+      reto: {
+        n1: { tipo:"emparejar", pregunta:"¿Qué dicen las pruebas?",
+          items:[
+            {texto:"La nota dice que Machu Picchu...", correcta:"está en la playa, pero es falso."},
+            {texto:"En realidad, Machu Picchu...", correcta:"está en las montañas de los Andes."},
+            {texto:"El equipo de Perú, de 11:00 a 11:20...", correcta:"servía chicha morada en la fiesta."},
+            {texto:"La mancha de chicha morada...", correcta:"no es una buena prueba: todos tomaron chicha."},
+            {texto:"Entonces, la nota la escribió...", correcta:"una persona que no conoce bien Perú."}
+          ],
+          opciones:["está en la playa, pero es falso.","está en las montañas de los Andes.","servía chicha morada en la fiesta.","no es una buena prueba: todos tomaron chicha.","una persona que no conoce bien Perú.","el equipo de Perú."],
+          error:"Respuestas incorrectas: {n}. Compara la nota con la guía de Perú.",
+          ayuda:"¿Dónde está Machu Picchu: en la playa o en las montañas? ¿Un chef peruano puede equivocarse con eso?" },
+        n2: { tipo:"emparejar", pregunta:"¿Qué demuestran las pruebas?",
+          items:[
+            {texto:"La nota sitúa Machu Picchu...", correcta:"junto a las playas de Lima, un error enorme."},
+            {texto:"Machu Picchu en realidad...", correcta:"está en los Andes, a más de 2,000 metros."},
+            {texto:"El equipo de Perú durante el apagón...", correcta:"servía chicha morada, con más de veinte fotos."},
+            {texto:"La mancha de chicha morada...", correcta:"no prueba nada: casi todos la tomaron."},
+            {texto:"Conclusión:", correcta:"alguien quiere culpar a Perú, pero no conoce Perú."}
+          ],
+          opciones:["junto a las playas de Lima, un error enorme.","está en los Andes, a más de 2,000 metros.","servía chicha morada, con más de veinte fotos.","no prueba nada: casi todos la tomaron.","alguien quiere culpar a Perú, pero no conoce Perú.","el equipo de Perú es culpable por la mancha."],
+          error:"Respuestas incorrectas: {n}. Lee otra vez la guía y las fotos.",
+          ayuda:"Un chef peruano sabe dónde está Machu Picchu. Y si todos tomaron chicha, ¿la mancha señala a una sola persona?" }
+      }
+    },
+    {
+      tab: "PISTA 3 · 12:30 a. m.",
+      titulo: "¿Quién escribe así?",
+      texto: {
+        n1: `
+          <p>Lees la nota otra vez: «Os lo merecéis, ¿vale?». Le preguntas a una profesora de español del concurso:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LO QUE DICE LA PROFESORA</span>
+          «En España, para hablar a un grupo de amigos, decimos <b>vosotros</b>: "os", "merecéis". En México, Perú, Colombia, Argentina y Guatemala dicen <b>ustedes</b>: "se lo merecen". Y la palabra <b>"¿vale?"</b> es muy típica de España.»</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · EL EQUIPO DE ESPAÑA (11:00 a 11:20)</span>
+          👨‍🍳 <b>Chef Álvaro</b>: está en una entrevista en vivo en la televisión vasca.<br>
+          👩‍🍳 <b>Nerea</b>: está en la fiesta. Sale en las fotos, con un vaso de chicha.<br>
+          🧑‍🍳 <b>Pablo</b>: dice que está en su habitación del hotel.<br><br>
+          La recepción tiene un registro: a las 11:08, la tarjeta de <b>Pablo</b> abre la puerta de la oficina de las llaves.</div>`,
+        n2: `
+          <p>Lees la nota una vez más: «Os lo merecéis, ¿vale?». Algo no encaja. Consultas a una profesora de lengua que trabaja como jurado:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA PROFESORA DE LENGUA</span>
+          «Fíjate en "os lo merecéis". Es la forma de <b>vosotros</b>, que se usa casi solo en España. En toda Latinoamérica se dice <b>ustedes</b>: "se lo merecen". Además, "¿vale?" al final de una frase es una costumbre muy española. Quien escribió esto creció en España, casi seguro.»</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · EL EQUIPO DE ESPAÑA DURANTE EL APAGÓN</span>
+          👨‍🍳 <b>Álvaro</b>, el chef: de 10:50 a 11:30, entrevista en directo en la televisión vasca, en otro edificio.<br>
+          👩‍🍳 <b>Nerea</b>, ayudante: aparece en seis fotos de la fiesta, con un vaso de chicha morada.<br>
+          🧑‍🍳 <b>Pablo</b>, ayudante: dice que estaba durmiendo en el hotel.</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · EL REGISTRO DE SEGURIDAD</span>
+          11:08 p. m. — La tarjeta de <b>Pablo</b> abre la oficina donde se guardan las llaves de la vitrina.<br>
+          11:14 p. m. — Una cámara con batería graba a una persona con chaqueta roja y amarilla, los colores del equipo de España, caminando hacia las cocinas.</div>`
+      },
+      reto: { tipo:"palabra",
+        pregunta:"¿Quién se llevó la Cuchara de Oro? Escribe su nombre.",
+        respuesta:["pablo","el ayudante pablo"],
+        ayuda:"La nota usa «vosotros» y «¿vale?»: es de España. Del equipo de España, ¿quién no tiene una coartada y usó su tarjeta a las 11:08?" }
+    },
+    {
+      tab: "PISTA 4 · 2:00 a. m.",
+      titulo: "¿Dónde está la cuchara?",
+      texto: {
+        n1: `
+          <p>Pablo no quiere hablar. ¡Faltan diez horas para la final! ¿Dónde está la cuchara?</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · EL GUARDIA DE SEGURIDAD</span>
+          «A las 11:15, un muchacho con chaqueta roja y amarilla camina hacia las cocinas. Lleva una caja pequeña. Entra a un lugar <span class="u">muy frío</span>.»</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LAS COCINAS</span>
+          Las cocinas de los equipos están abiertas. Hay cocineros trabajando toda la noche.<br>
+          El almacén de verduras está cerrado con llave desde las 9:00.<br>
+          La <b>cámara fría</b> está abierta. Allí se guarda el pescado. En el suelo hay brillo dorado.</div>
+          <p>Mira el mapa. ¿Dónde está la cuchara?</p>`,
+        n2: `
+          <p>Pablo guarda silencio. Faltan diez horas para la final y, sin trofeo, el concurso puede cancelarse. Hablas con el guardia de seguridad:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · EL GUARDIA DE SEGURIDAD</span>
+          «A las 11:15, con la poca luz de emergencia, vi a un muchacho con chaqueta roja y amarilla. Iba hacia las cocinas con una caja pequeña de madera. Recuerdo que, cuando abrió una puerta, salió un aire <span class="u">helado</span>.»</div>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA ZONA DE COCINAS</span>
+          Cocinas de los equipos: abiertas toda la noche, con cocineros preparando la final. Nadie vio a Pablo allí.<br>
+          Almacén de verduras: cerrado con llave desde las 9:00 p. m.<br>
+          Horno de pan: encendido, a 200 grados.<br>
+          <b>Cámara fría</b>: allí se guardan el pescado del ceviche peruano y el bacalao español. La puerta no tiene llave. Junto a la puerta hay polvo dorado, como el del estuche de la cuchara.</div>
+          <p>Usa el mapa: ¿dónde escondió Pablo la caja?</p>`
+      },
+      reto: { tipo:"mapa",
+        pregunta:"Toca el lugar donde está la Cuchara de Oro.",
+        columnas:5,
+        celdas:[
+          ["🎤","escenario"],["🏆","vitrina vacía"],["🥂","fiesta"],["📺","sala de televisión"],["🔑","oficina de llaves"],
+          ["🇲🇽","cocina México"],["🇵🇪","cocina Perú"],["🇨🇴","cocina Colombia"],["🇦🇷","cocina Argentina"],["🇬🇹","cocina Guatemala"],
+          ["🇪🇸","cocina España"],["🚶","pasillo"],["🥕","almacén (cerrado)"],["🔥","horno de pan"],["🚶","pasillo"],
+          ["🚪","salida"],["❄️","cámara fría"],["🧺","lavandería"],["🗑️","basura"],["🚪","salida"]
+        ],
+        inicio:1, correcta:16,
+        error:"Ahí no está. ¿Es un lugar muy frío? ¿Está abierto? ¿Hay polvo dorado?",
+        ayuda:"El guardia sintió aire helado. El almacén está cerrado con llave y el horno está caliente." }
+    },
+    {
+      tab: "PISTA 5 · 3:00 a. m.",
+      titulo: "La caja de madera",
+      texto: {
+        n1: `
+          <p>¡Detrás de las cajas de bacalao está la caja de madera! Adentro está la Cuchara de Oro. Pablo ve las pruebas y dice la verdad. Escribe una carta:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA CARTA DE PABLO</span>
+          <span class="u">Jamás</span> quise hacer daño a nadie.<br>
+          <span class="u">Un</span> periodista dijo: «Perú va a ganar».<br>
+          <span class="u">Nunca</span> gana España en casa, y tuve miedo.<br>
+          <span class="u">Tomé</span> la cuchara y escribí la nota.<br>
+          <span class="u">Olvidé</span> lo más importante de la cocina.<br>
+          <span class="u">Se</span> cocina mejor así, sin trampas.</div>
+          <p>¿Qué es lo más importante de la cocina? Mira las palabras subrayadas.</p>`,
+        n2: `
+          <p>Detrás de unas cajas de bacalao, cubierta de escarcha, aparece la caja de madera. La Cuchara de Oro brilla adentro. Frente a las pruebas, Pablo baja la cabeza y escribe una carta para el jurado:</p>
+          <div class="evidence"><span class="lbl">EVIDENCIA · LA CARTA DE PABLO</span>
+          <span class="u">Jamás</span> quise hacerle daño a nadie, y menos al equipo de Perú.<br>
+          <span class="u">Un</span> periodista dijo en la fiesta que Perú iba a ganar sin problemas.<br>
+          <span class="u">Nunca</span> hemos ganado en casa, y tuve miedo de decepcionar a mi ciudad.<br>
+          <span class="u">Tomé</span> la cuchara y escribí la nota para que todos sospecharan de Perú.<br>
+          <span class="u">Olvidé</span> lo que mi abuela me enseñó en su cocina de San Sebastián.<br>
+          <span class="u">Se</span> cocina mejor de otra manera. Lo siento de verdad.</div>
+          <p>¿Qué le enseñó su abuela? Las palabras subrayadas esconden la respuesta.</p>`
+      },
+      reto: { tipo:"palabra",
+        pregunta:"Escribe la primera letra de cada palabra subrayada, en orden. ¿Qué palabra secreta forman?",
+        respuesta:["juntos"],
+        ayuda:"La primera palabra subrayada es «Jamás»: empieza con J. La segunda empieza con U. Sigue así. Son 6 letras." }
+    }
+  ],
+  final: {
+    titulo: "¡Caso resuelto!",
+    texto: {
+      n1: `
+        <p>El equipo de Perú no robó la cuchara. Alguien quería culparlo: <b>Pablo</b>, el ayudante de España. Pero su nota tenía dos errores: Machu Picchu no está en la playa... y en Perú no dicen «os lo merecéis, ¿vale?».</p>
+        <p>El viernes a las 12:00, la final empieza a tiempo. Perú cocina ceviche. España cocina bacalao. México, mole. Colombia, ajiaco. Argentina, empanadas. Guatemala, pepián.</p>
+        <p>¿El ganador? Antes de saberlo, la chef de Perú invita a Pablo a su mesa: «La cocina se hace <b>juntos</b>». Y todos los equipos comen juntos, con la Cuchara de Oro en el centro.</p>`,
+      n2: `
+        <p>El equipo de Perú era el sospechoso perfecto: la mancha de chicha morada, la nota... Pero las pruebas lo salvaron. La nota tenía dos errores que un peruano nunca cometería: puso Machu Picchu junto al mar y usó «os lo merecéis, ¿vale?», una forma de hablar típica de España. El culpable fue <b>Pablo</b>, ayudante del equipo de casa, que actuó solo, por miedo a perder.</p>
+        <p>El viernes al mediodía, la final empezó a tiempo: ceviche peruano, bacalao vasco, mole mexicano, ajiaco colombiano, empanadas argentinas y pepián guatemalteco.</p>
+        <p>Antes de anunciar al ganador, la chef peruana pidió el micrófono e invitó a Pablo a cocinar con su equipo el próximo año. «En el mundo hispano tenemos muchas cocinas, pero una sola mesa», dijo. «Y se cocina mejor <b>juntos</b>.» Esa noche, en los bares de la Parte Vieja, los seis equipos compartieron pintxos hasta tarde.</p>`
+    },
+    palabraTitulo: "Palabra del detective",
+    palabra: "Juntos",
+    preguntas: {
+      n1: ["¿Qué dos errores tenía la nota de Pablo?","¿Por qué la mancha de chicha morada no era una buena prueba?","De los seis países del concurso, ¿qué plato o bebida quieres probar? ¿Por qué?"],
+      n2: ["Explica cómo la geografía y la forma de hablar te ayudaron a resolver el caso.","Pablo actuó por miedo a perder en su ciudad. ¿Qué piensas de su decisión? ¿Qué debió hacer?","La chef peruana dice: «Muchas cocinas, pero una sola mesa». ¿Qué significa? Da un ejemplo de tu vida o de tu familia."]
+    },
+    preguntasTitulo: "📝 Preguntas del detective",
+    seesaw: "Escribe tus respuestas en tu cuaderno de detective. ¡Usa oraciones completas!"
+  }
+};
+
+/* Preguntas para la entrada del cuaderno de detective (seguimiento escrito a mano). */
+const CUADERNO = {
+ "n1": [
+  "¿Con qué se hace la chicha morada?",
+  "¿Dónde está Machu Picchu?",
+  "¿Dónde estaba el equipo de Perú durante el apagón?",
+  "¿Qué palabras de la nota son típicas de España?",
+  "¿Por qué Pablo escondió la cuchara en la cámara fría y no en el almacén?"
+ ],
+ "n2": [
+  "¿En qué se diferencian la chicha morada y el agua de jamaica?",
+  "¿Por qué un chef peruano nunca escribiría que Machu Picchu está junto al mar?",
+  "Explica la diferencia entre «vosotros» y «ustedes». ¿Dónde se usa cada uno?",
+  "¿Qué pruebas tienen Álvaro y Nerea? ¿Y Pablo?",
+  "Según la carta, ¿por qué Pablo tomó la cuchara?"
+ ]
+};
+
+/* =========================================================
+   MOTOR — no hace falta cambiar nada aquí abajo.
+   ========================================================= */
+const KEY = "detective-"+CASO.id;
+const norm = s => (s||"").toString().normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+const esc = s => (s||"").toString().replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+let state = load();
+const LV = (CASO.niveles||[]).map(n=>n.id);
+function R(v){
+  if(Array.isArray(v)) return v.map(R);
+  if(v && typeof v==="object"){
+    if(LV.length && Object.keys(v).length && Object.keys(v).every(k=>LV.includes(k))) return R(v[state.nivel] ?? v[LV[0]]);
+    const o={}; for(const k in v) o[k]=R(v[k]); return o;
+  }
+  return v;
+}
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {step:-1}; }catch(e){ return {step:-1}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+const app = document.getElementById("app");
+const total = CASO.pistas.length;
+
+function header(){
+  const d=document.getElementById("dots"); d.innerHTML="";
+  for(let i=0;i<total;i++){ const s=document.createElement("span"); s.className="dot"+(i<state.step?" done":"")+(i===state.step?" now":""); d.appendChild(s); }
+  document.getElementById("prog").textContent = state.step<0 ? "Expediente cerrado" : state.step>=total ? "Caso resuelto" : `Pista ${state.step+1} de ${total}`;
+}
+function render(){
+  header(); window.scrollTo({top:0,behavior:"smooth"});
+  if(state.step<0) return renderIntro();
+  if(state.step>=total) return renderFinal();
+  renderPista(R(CASO.pistas[state.step]));
+}
+function renderIntro(){
+  app.innerHTML = `<section class="file" data-tab="EXPEDIENTE">
+    <span class="stamp">CASO ABIERTO</span>
+    <div class="kicker">${CASO.serie}</div>
+    <h1>${CASO.titulo}</h1>
+    <div class="kicker" style="color:var(--muted)">${CASO.nivel}</div>
+    ${CASO.equipo?`<div class="cast">${CASO.equipo.map(e=>`<span class="chip">${e}</span>`).join("")}</div>`:""}
+    ${LV.length?`<div class="q" style="font-weight:700;margin-top:12px">1. Elige tu nivel:</div><div class="levels">${CASO.niveles.map(n=>`<button class="lv${state.nivel===n.id?" on":""}" data-lv="${n.id}">${n.icono} <b>${n.nombre}</b><span>${n.desc}</span></button>`).join("")}</div>`:""}
+    <div class="story" id="introStory">${R(CASO.intro)}</div>
+    <div class="challenge">${CASO.pareja ? `<div class="q">Escriban sus nombres de detective:</div>
+      <div class="names"><label for="nm">🗣 Detective 1 · lee la historia en voz alta y explica</label>
+      <input type="text" id="nm" maxlength="30" placeholder="Detective 1..." value="${esc(state.d1||"")}" style="text-transform:none;letter-spacing:0">
+      <label for="nm2">🔎 Detective 2 · busca la evidencia y decide la respuesta</label>
+      <input type="text" id="nm2" maxlength="30" placeholder="Detective 2..." value="${esc(state.d2||"")}" style="text-transform:none;letter-spacing:0"></div>` : `<div class="q">${LV.length?"2. ":""}Escribe tu nombre de detective:</div>
+      <input type="text" id="nm" maxlength="30" placeholder="Detective..." value="${esc(state.name||"")}" style="text-transform:none;letter-spacing:0">`}
+      <div class="row"><button class="btn" id="go">Abrir el expediente →</button></div>
+      <div class="msg no" id="m"></div></div>
+  </section>`;
+  document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{
+    state.nivel=b.dataset.lv;
+    document.querySelectorAll(".lv").forEach(x=>x.classList.toggle("on",x===b));
+    document.getElementById("introStory").innerHTML=R(CASO.intro);
+  });
+  document.getElementById("go").onclick=()=>{
+    const n=document.getElementById("nm").value.trim();
+    if(LV.length && !state.nivel){ document.getElementById("m").textContent="Elige tu nivel primero."; return; }
+    if(CASO.pareja){
+      const n2=document.getElementById("nm2").value.trim();
+      if(!n||!n2){ document.getElementById("m").textContent="Escriban los dos nombres primero."; return; }
+      state={step:0,d1:n,d2:n2,name:n+" y "+n2}; save(); render(); return;
+    }
+    if(!n){ document.getElementById("m").textContent="Escribe tu nombre primero."; return; }
+    state={step:0,name:n,nivel:state.nivel}; save(); render();
+  };
+}
+function renderPista(p){
+  app.innerHTML = `<section class="file" data-tab="${p.tab}">
+    <span class="stamp">EN INVESTIGACIÓN</span>
+    <div class="kicker">${p.tab}</div><h2>${p.titulo}</h2>
+    ${LV.length?(()=>{const n=CASO.niveles.find(x=>x.id===state.nivel)||CASO.niveles[0];return `<div class="lvtag">${n.icono} Nivel ${n.nombre}</div>`;})():""}
+    ${p.roles && CASO.pareja ? `<div class="roles">${esc(p.roles).replace(/\{d1\}/g,"<b>"+esc(state.d1)+"</b>").replace(/\{d2\}/g,"<b>"+esc(state.d2)+"</b>")}</div>` : ""}
+    <div class="story">${p.texto}</div>
+    <div class="challenge"><div class="q">🔎 Reto: ${p.reto.pregunta}</div>
+      <div id="ui"></div>
+      <div class="row"><button class="btn" id="check">Revisar</button><button class="ghost" id="hb">💡 Necesito una pista</button></div>
+      <div class="msg" id="m"></div>
+      <div class="hint" id="h">${p.reto.ayuda}</div>
+    </div></section>`;
+  document.getElementById("hb").onclick=()=>document.getElementById("h").classList.toggle("show");
+  const ui=document.getElementById("ui"), m=document.getElementById("m");
+  const ok=()=>{ m.className="msg ok"; m.textContent="¡Correcto, detective! Abriendo la siguiente página..."; state.step++; save(); setTimeout(render,1100); };
+  const no=t=>{ m.className="msg no"; m.textContent=t||"Todavía no. Lee otra vez la pista con calma."; };
+  const r=p.reto;
+  if(r.tipo==="palabra"){
+    ui.innerHTML=`<input type="text" id="ans" autocomplete="off" placeholder="Tu respuesta">`;
+    const inp=document.getElementById("ans");
+    const check=()=>{ const v=norm(inp.value); if(!v) return no("Escribe una respuesta primero."); r.respuesta.map(norm).includes(v)?ok():no(); };
+    document.getElementById("check").onclick=check;
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
+  }
+  if(r.tipo==="mapa"){
+    let pick=null;
+    ui.innerHTML=`<div class="compass">⬆️ NORTE · ⬇️ SUR · ➡️ ESTE · ⬅️ OESTE</div><div class="map" id="map"></div>`;
+    const map=document.getElementById("map");
+    r.celdas.forEach((c,i)=>{ const b=document.createElement("div"); b.className="cell"+(i===r.inicio?" start":""); b.innerHTML=`${c[0]}<small>${c[1]}</small>`;
+      b.onclick=()=>{ map.querySelectorAll(".cell").forEach(x=>x.classList.remove("pick")); b.classList.add("pick"); pick=i; }; map.appendChild(b); });
+    document.getElementById("check").onclick=()=>{ if(pick===null) return no("Toca una casilla primero."); pick===r.correcta?ok():no(r.error||"Esa no es la casilla correcta. Empieza otra vez y cuenta las casillas."); };
+  }
+  if(r.tipo==="emparejar"){
+    ui.innerHTML=`<div class="match">${r.items.map((it,i)=>`<div class="m"><p>${it.texto}</p><select id="s${i}"><option value="">— Elige —</option>${r.opciones.map(o=>`<option>${o}</option>`).join("")}</select></div>`).join("")}</div>`;
+    document.getElementById("check").onclick=()=>{
+      let bad=0, empty=0; r.items.forEach((it,i)=>{ const v=document.getElementById("s"+i).value; if(!v) empty++; else if(v!==it.correcta) bad++; });
+      if(empty) return no("Elige una respuesta para cada uno.");
+      bad?no(r.error?r.error.replace("{n}",bad):`Tienes ${bad} ${bad===1?"trabajo incorrecto":"trabajos incorrectos"}. Piensa en cómo es cada animal.`):ok();
+    };
+  }
+}
+function renderFinal(){
+  const f=R(CASO.final);
+  app.innerHTML = `<section class="file" data-tab="CASO CERRADO">
+    <span class="stamp solved">CASO RESUELTO</span>
+    <div class="kicker">${CASO.titulo}</div><h1>${f.titulo}</h1>
+    <p style="font-size:18px">${CASO.pareja?`¡Felicidades, detectives <b>${esc(state.d1)}</b> y <b>${esc(state.d2)}</b>!`:`¡Felicidades, detective <b>${esc(state.name)}</b>!`}</p>
+    <div class="story">${f.texto}</div>
+    <p>${f.palabraTitulo||"Palabra del Bosque"}: <span class="word">${f.palabra}</span></p>
+    <div class="challenge"><div class="q">${f.preguntasTitulo||"🐦 Las preguntas de Don Pico"}</div>
+      <ol class="final-q">${f.preguntas.map(q=>`<li>${q}</li>`).join("")}</ol>
+      <p><b>${f.seesaw}</b></p></div>
+    <div class="challenge notebook"><div class="q">📓 Para tu cuaderno de detective</div>
+      <p>Escribe a mano en tu cuaderno:</p>
+      <p class="nb-head">CASOS MISTERIOSOS DE CUENTÓPOLIS<br>Fecha: ______ · Caso: ${CASO.titulo}</p>
+      <p>Para cada pregunta escribe:<br>✏️ la <b>respuesta</b> con una oración completa,<br>🔍 la <b>prueba</b>: copia la frase del expediente «entre comillas»,<br>📌 la <b>pista</b> donde la encontraste.</p>
+      <ol class="final-q">${(typeof R==="function"?R(CUADERNO):CUADERNO).map(q=>`<li>${q}</li>`).join("")}</ol>
+      <p>Usa el botón <b>📖 Releer el expediente</b> para buscar las frases.</p></div>
+    <div class="row"><button class="ghost" id="rereadBtn">📖 Releer el expediente</button></div>
+    <div id="reread"></div>
+  </section>`;
+  document.getElementById("rereadBtn").onclick=renderReread;
+}
+function renderReread(){
+  const RR = typeof R==="function" ? R : (v=>v);
+  const box=document.getElementById("reread"), btn=document.getElementById("rereadBtn");
+  if(box.innerHTML){ box.innerHTML=""; btn.textContent="📖 Releer el expediente"; return; }
+  btn.textContent="📕 Cerrar el expediente";
+  const sep='style="border-top:1px dashed #9a8f78;margin-top:20px;padding-top:14px"';
+  box.innerHTML = `<div class="story" ${sep}><div class="kicker">INICIO</div>${RR(CASO.intro)}</div>`
+    + CASO.pistas.map(p=>`<div class="story" ${sep}><div class="kicker">${RR(p.tab)}</div><h2>${RR(p.titulo)}</h2>${RR(p.texto)}</div>`).join("");
+}
+document.getElementById("resetBtn").onclick=()=>{ if(confirm("¿Empezar el caso desde el principio?")){ state={step:-1}; save(); render(); } };
+if(CASO.marca) document.getElementById("brand").textContent=CASO.marca;
+render();
+</script>
+</body>
+</html>
